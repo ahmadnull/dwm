@@ -1,5 +1,7 @@
 /* See LICENSE file for copyright and license details. */
 
+#include <X11/XF86keysym.h>
+
 /* appearance */
 static const unsigned int borderpx  = 1;        /* border pixel of windows */
 static const unsigned int gappx     = 10;        /* gaps between windows */
@@ -20,10 +22,16 @@ static const char col_gray2[]       = "#444444";
 static const char col_gray3[]       = "#bbbbbb";
 static const char col_gray4[]       = "#eeeeee";
 static const char col_cyan[]        = "#005577";
+static const char col_dark_blue[]   = "#101421";
+static const char col_blue1[] = "#0040ff";
+static const char col_blue2[] = "#4d6be3";
+static const char col_white[] = "#ffffff";
+static const char col_black[] = "#000000";
+
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
-	[SchemeNorm] = { col_gray3, col_gray1, col_gray2 },
-	[SchemeSel]  = { col_gray4, col_cyan,  col_cyan  },
+	[SchemeNorm] = { col_white, col_dark_blue, col_white },
+	[SchemeSel]  = { col_black, col_blue2, col_blue2  },
 };
 
 /* tagging */
@@ -54,12 +62,12 @@ static const Layout layouts[] = {
 };
 
 /* key definitions */
-#define MODKEY Mod4Mask
+#define SUPERKEY Mod4Mask
 #define TAGKEYS(KEY,TAG) \
-	{ MODKEY,                       KEY,      view,           {.ui = 1 << TAG} }, \
-	{ MODKEY|ControlMask,           KEY,      toggleview,     {.ui = 1 << TAG} }, \
-	{ MODKEY|ShiftMask,             KEY,      tag,            {.ui = 1 << TAG} }, \
-	{ MODKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
+	{ SUPERKEY,                       KEY,      view,           {.ui = 1 << TAG} }, \
+	{ SUPERKEY|ControlMask,           KEY,      toggleview,     {.ui = 1 << TAG} }, \
+	{ SUPERKEY|ShiftMask,             KEY,      tag,            {.ui = 1 << TAG} }, \
+	{ SUPERKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
 
 /* helper for spawning shell commands in the pre dwm-5.0 fashion */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
@@ -68,35 +76,43 @@ static const Layout layouts[] = {
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray4, "-y", "10", NULL };
 static const char *termcmd[]  = { "kitty", NULL };
+static const char *browsercmd[] = {"firefox", NULL};
+static const char *upvol[]      = { "/usr/bin/pactl",   "set-sink-volume", "@DEFAULT_SINK@",      "+5%",      NULL };
+static const char *downvol[]    = { "/usr/bin/pactl",   "set-sink-volume", "@DEFAULT_SINK@",      "-5%",      NULL };
+static const char *mutevol[]    = { "/usr/bin/pactl",   "set-sink-mute",   "@DEFAULT_SINK@",      "toggle",   NULL };
+static const char *light_up[]   = { "/usr/bin/light",   "-A", "5", NULL };
+static const char *light_down[] = { "/usr/bin/light",   "-U", "5", NULL };
+static const char *scrot_full[] = {"scrot", "$SCREENSHOTS_DIR/%Y-%m-%d-%H%M%S_$wx$h_scrot.png", NULL};
+static const char *scrot[] = {"scrot", "--select", "$SCREENSHOTS_DIR/%Y-%m-%d-%H%M%S_$wx$h_scrot.png", NULL};
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
-	{ MODKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
-	{ MODKEY,                       XK_Return, spawn,          {.v = termcmd } },
-	{ MODKEY,                       XK_b,      togglebar,      {0} },
-	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
-	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },
-	{ MODKEY,                       XK_i,      incnmaster,     {.i = +1 } },
-	{ MODKEY,                       XK_d,      incnmaster,     {.i = -1 } },
-	{ MODKEY,                       XK_h,      setmfact,       {.f = -0.05} },
-	{ MODKEY,                       XK_l,      setmfact,       {.f = +0.05} },
-	{ MODKEY,                       XK_Return, zoom,           {0} },
-	{ MODKEY,                       XK_Tab,    view,           {0} },
-	{ MODKEY|ShiftMask,             XK_c,      killclient,     {0} },
-	{ MODKEY,                       XK_t,      setlayout,      {.v = &layouts[0]} },
-	{ MODKEY,                       XK_f,      setlayout,      {.v = &layouts[1]} },
-	{ MODKEY,                       XK_m,      setlayout,      {.v = &layouts[2]} },
-	{ MODKEY,                       XK_space,  setlayout,      {0} },
-	{ MODKEY|ShiftMask,             XK_space,  togglefloating, {0} },
-	{ MODKEY,                       XK_0,      view,           {.ui = ~0 } },
-	{ MODKEY|ShiftMask,             XK_0,      tag,            {.ui = ~0 } },
-	{ MODKEY,                       XK_comma,  focusmon,       {.i = -1 } },
-	{ MODKEY,                       XK_period, focusmon,       {.i = +1 } },
-	{ MODKEY|ShiftMask,             XK_comma,  tagmon,         {.i = -1 } },
-	{ MODKEY|ShiftMask,             XK_period, tagmon,         {.i = +1 } },
-	{ MODKEY,                       XK_minus,  setgaps,        {.i = -1 } },
-	{ MODKEY,                       XK_equal,  setgaps,        {.i = +1 } },
-	{ MODKEY|ShiftMask,             XK_equal,  setgaps,        {.i = 0  } },
+	{ SUPERKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
+	{ SUPERKEY,                       XK_Return, spawn,          {.v = termcmd } },
+	{ SUPERKEY,                       XK_b,      togglebar,      {0} },
+	{ SUPERKEY,                       XK_j,      focusstack,     {.i = +1 } },
+	{ SUPERKEY,                       XK_k,      focusstack,     {.i = -1 } },
+	{ SUPERKEY,                       XK_i,      incnmaster,     {.i = +1 } },
+	{ SUPERKEY,                       XK_d,      incnmaster,     {.i = -1 } },
+	{ SUPERKEY,                       XK_h,      setmfact,       {.f = -0.05} },
+	{ SUPERKEY,                       XK_l,      setmfact,       {.f = +0.05} },
+	{ SUPERKEY,                       XK_Return, zoom,           {0} },
+	{ SUPERKEY,                       XK_Tab,    view,           {0} },
+	{ SUPERKEY|ShiftMask,             XK_c,      killclient,     {0} },
+	{ SUPERKEY,                       XK_t,      setlayout,      {.v = &layouts[0]} },
+	{ SUPERKEY,                       XK_f,      setlayout,      {.v = &layouts[1]} },
+	{ SUPERKEY,                       XK_m,      setlayout,      {.v = &layouts[2]} },
+	{ SUPERKEY,                       XK_space,  setlayout,      {0} },
+	{ SUPERKEY|ShiftMask,             XK_space,  togglefloating, {0} },
+	{ SUPERKEY,                       XK_0,      view,           {.ui = ~0 } },
+	{ SUPERKEY|ShiftMask,             XK_0,      tag,            {.ui = ~0 } },
+	{ SUPERKEY,                       XK_comma,  focusmon,       {.i = -1 } },
+	{ SUPERKEY,                       XK_period, focusmon,       {.i = +1 } },
+	{ SUPERKEY|ShiftMask,             XK_comma,  tagmon,         {.i = -1 } },
+	{ SUPERKEY|ShiftMask,             XK_period, tagmon,         {.i = +1 } },
+	{ SUPERKEY,                       XK_minus,  setgaps,        {.i = -1 } },
+	{ SUPERKEY,                       XK_equal,  setgaps,        {.i = +1 } },
+	{ SUPERKEY|ShiftMask,             XK_equal,  setgaps,        {.i = 0  } },
 	TAGKEYS(                        XK_1,                      0)
 	TAGKEYS(                        XK_2,                      1)
 	TAGKEYS(                        XK_3,                      2)
@@ -106,7 +122,16 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_7,                      6)
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
-	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
+	{ SUPERKEY|ShiftMask,             XK_q,      quit,           {0} },
+	{ SUPERKEY|ShiftMask,           XK_b,      spawn,          {.v = browsercmd } },
+    { 0,            XF86XK_AudioLowerVolume,   spawn,          {.v = downvol } },
+	{ 0,            XF86XK_AudioMute,          spawn, 	       {.v = mutevol } },
+	{ 0,            XF86XK_AudioRaiseVolume,   spawn,          {.v = upvol   } },
+    { 0,			XF86XK_MonBrightnessUp,    spawn,	       {.v = light_up} },
+	{ 0,			XF86XK_MonBrightnessDown,  spawn,	       {.v = light_down} },
+	{SUPERKEY,                      XK_a,      spawn,          {.v = scrot_full}},
+	{SUPERKEY,	 					XK_s,      spawn,          {.v = scrot}},
+
 };
 
 /* button definitions */
@@ -117,12 +142,12 @@ static const Button buttons[] = {
 	{ ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} },
 	{ ClkWinTitle,          0,              Button2,        zoom,           {0} },
 	{ ClkStatusText,        0,              Button2,        spawn,          {.v = termcmd } },
-	{ ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },
-	{ ClkClientWin,         MODKEY,         Button2,        togglefloating, {0} },
-	{ ClkClientWin,         MODKEY,         Button3,        resizemouse,    {0} },
+	{ ClkClientWin,         SUPERKEY,         Button1,        movemouse,      {0} },
+	{ ClkClientWin,         SUPERKEY,         Button2,        togglefloating, {0} },
+	{ ClkClientWin,         SUPERKEY,         Button3,        resizemouse,    {0} },
 	{ ClkTagBar,            0,              Button1,        view,           {0} },
 	{ ClkTagBar,            0,              Button3,        toggleview,     {0} },
-	{ ClkTagBar,            MODKEY,         Button1,        tag,            {0} },
-	{ ClkTagBar,            MODKEY,         Button3,        toggletag,      {0} },
+	{ ClkTagBar,            SUPERKEY,         Button1,        tag,            {0} },
+	{ ClkTagBar,            SUPERKEY,         Button3,        toggletag,      {0} },
 };
 
