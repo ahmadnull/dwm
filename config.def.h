@@ -25,13 +25,14 @@ static const char col_cyan[]        = "#005577";
 static const char col_dark_blue[]   = "#101421";
 static const char col_blue1[] = "#0040ff";
 static const char col_blue2[] = "#4d6be3";
+static const char col_blue3[] = "#a9c7ff";
 static const char col_white[] = "#ffffff";
 static const char col_black[] = "#000000";
 
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
 	[SchemeNorm] = { col_white, col_dark_blue, col_white },
-	[SchemeSel]  = { col_black, col_blue2, col_blue2  },
+	[SchemeSel]  = { col_black, col_blue3, col_blue3  },
 };
 
 /* tagging */
@@ -74,7 +75,7 @@ static const Layout layouts[] = {
 
 /* commands */
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
-static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray4, "-y", "10", NULL };
+static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray4, "-y", "10", "-x", "10", "-z", "1900", NULL };
 static const char *termcmd[]  = { "kitty", NULL };
 static const char *browsercmd[] = {"firefox", NULL};
 static const char *upvol[]      = { "/usr/bin/pactl",   "set-sink-volume", "@DEFAULT_SINK@",      "+5%",      NULL };
