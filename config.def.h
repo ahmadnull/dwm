@@ -15,7 +15,10 @@ static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
 static const int vertpad            = 10;       /* vertical padding of bar */
 static const int sidepad            = 10;       /* horizontal padding of bar */
-static const char *fonts[]          = { "monospace:size=11" };
+static const char *fonts[] = {
+  "FiraCode Nerd Font:size=11",
+  "Noto Sans Arabic:size=11"
+};
 static const char dmenufont[]       = "monospace:size=11";
 static const char col_gray1[]       = "#222222";
 static const char col_gray2[]       = "#444444";
@@ -36,7 +39,7 @@ static const char *colors[][3]      = {
 };
 
 /* tagging */
-static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+static const char *tags[] = {"1", "2", "3", "4", "5", "6"};
 
 static const Rule rules[] = {
 	/* xprop(1):
@@ -99,7 +102,7 @@ static const Key keys[] = {
 	{ SUPERKEY,                       XK_l,      setmfact,       {.f = +0.05} },
 	{ SUPERKEY,                       XK_Return, zoom,           {0} },
 	{ SUPERKEY,                       XK_Tab,    view,           {0} },
-	{ SUPERKEY|ShiftMask,             XK_c,      killclient,     {0} },
+	{ SUPERKEY,                       XK_q,      killclient,     {0} },
 	{ SUPERKEY,                       XK_t,      setlayout,      {.v = &layouts[0]} },
 	{ SUPERKEY,                       XK_f,      setlayout,      {.v = &layouts[1]} },
 	{ SUPERKEY,                       XK_m,      setlayout,      {.v = &layouts[2]} },
