@@ -81,6 +81,11 @@ static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() 
 static const char *dmenucmd[] = { "dmenu_run", "-y", "10", "-x", "10", "-z", "1900", NULL };
 static const char *termcmd[]  = { "kitty", NULL };
 static const char *browsercmd[] = {"firefox", NULL};
+static const char *telegram[] = {"Telegram", NULL};
+static const char *obsidian[] = {"obsidian", NULL};
+static const char *toggle_greyscale[] = {"toggle-greyscale", NULL};
+static const char *toggle_fullscreen[] = {"wmctrl", "-r", ":ACTIVE:", "-b", "toggle,fullscreen", NULL};
+static const char *rofi[] = {"rofi", "-show", "drun", NULL};
 static const char *upvol[]      = { "/usr/bin/pactl",   "set-sink-volume", "@DEFAULT_SINK@",      "+5%",      NULL };
 static const char *downvol[]    = { "/usr/bin/pactl",   "set-sink-volume", "@DEFAULT_SINK@",      "-5%",      NULL };
 static const char *mutevol[]    = { "/usr/bin/pactl",   "set-sink-mute",   "@DEFAULT_SINK@",      "toggle",   NULL };
@@ -93,7 +98,12 @@ static const Key keys[] = {
 	/* modifier                     key        function        argument */
 	{ SUPERKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
 	{ SUPERKEY,                       XK_Return, spawn,          {.v = termcmd } },
-	{ SUPERKEY,                       XK_b,      togglebar,      {0} },
+    { SUPERKEY,                       XK_t,      spawn,          {.v = telegram } },
+	{ SUPERKEY,                       XK_o,      spawn,          {.v = obsidian } },
+    { SUPERKEY,                       XK_f,      spawn,          {.v = toggle_fullscreen } },
+    { SUPERKEY,                       XK_g,      spawn,          {.v = toggle_greyscale } },
+    { SUPERKEY,                       XK_r,      spawn,          {.v = rofi } },
+	{ SUPERKEY|ShiftMask,             XK_b,      togglebar,      {0} },
 	{ SUPERKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ SUPERKEY,                       XK_k,      focusstack,     {.i = -1 } },
 	{ SUPERKEY,                       XK_i,      incnmaster,     {.i = +1 } },
@@ -103,8 +113,8 @@ static const Key keys[] = {
 	{ SUPERKEY,                       XK_Return, zoom,           {0} },
 	{ SUPERKEY,                       XK_Tab,    view,           {0} },
 	{ SUPERKEY,                       XK_q,      killclient,     {0} },
-	{ SUPERKEY,                       XK_t,      setlayout,      {.v = &layouts[0]} },
-	{ SUPERKEY,                       XK_f,      setlayout,      {.v = &layouts[1]} },
+	{ SUPERKEY|ShiftMask,             XK_t,      setlayout,      {.v = &layouts[0]} },
+	{ SUPERKEY|ShiftMask,             XK_f,      setlayout,      {.v = &layouts[1]} },
 	{ SUPERKEY,                       XK_m,      setlayout,      {.v = &layouts[2]} },
 	{ SUPERKEY,                       XK_space,  setlayout,      {0} },
 	{ SUPERKEY|ShiftMask,             XK_space,  togglefloating, {0} },
@@ -127,7 +137,7 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
 	{ SUPERKEY|ShiftMask,             XK_q,      quit,           {0} },
-	{ SUPERKEY|ShiftMask,           XK_b,      spawn,          {.v = browsercmd } },
+	{ SUPERKEY,                       XK_b,      spawn,          {.v = browsercmd } },
     { 0,            XF86XK_AudioLowerVolume,   spawn,          {.v = downvol } },
 	{ 0,            XF86XK_AudioMute,          spawn, 	       {.v = mutevol } },
 	{ 0,            XF86XK_AudioRaiseVolume,   spawn,          {.v = upvol   } },
